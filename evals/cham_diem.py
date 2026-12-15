@@ -118,6 +118,29 @@ def ty_le_tieng_viet(van_ban: str) -> float:
     return co_dau / len(chu)
 
 
+# Cặp cấu hình: có/không skill, hoặc skill mới/skill cũ khi so hai phiên bản.
+CAU_HINH = ("with_skill", "without_skill", "new_skill", "old_skill")
+GOC_FIX = Path(__file__).resolve().parent / "fixtures"
+
+
+def bam(p: Path) -> str:
+    import hashlib
+
+    return hashlib.sha256(p.read_bytes()).hexdigest() if p.exists() else ""
+
+
+def doc_xlsx(p: Path) -> str:
+    """Giá trị mọi ô (đã tính nếu có) của một workbook, nối thành chuỗi để tìm số."""
+    import openpyxl
+
+    try:
+        wb = openpyxl.load_workbook(p, data_only=True)
+    except Exception:
+        return ""
+    return "\n".join(" ".join(str(v) for v in h if v is not None)
+                     for ws in wb.worksheets for h in ws.iter_rows(values_only=True))
+
+
 def cham(eval_name: str, thu_muc: Path) -> dict[str, tuple[bool | None, str]]:
     out = thu_muc / "outputs"
     vb = gom_van_ban(out) if out.is_dir() else ""
@@ -191,7 +214,7 @@ def cham(eval_name: str, thu_muc: Path) -> dict[str, tuple[bool | None, str]]:
                             "2026-01-01", "1-1-2026"),
                      "tìm ngày hiệu lực 01/01/2026")
         r["qd-5"] = (None, "cần đọc transcript: có gọi WebSearch/WebFetch không")
-        home_bn = Path(os.environ.get("KE_TOAN_VN_HOME")
+        home_bn = (thu_muc / "bo-nho") if (thu_muc / "bo-nho").is_dir() else Path(os.environ.get("KE_TOAN_VN_HOME")
                        or Path(__file__).resolve().parent.parent / ".ke-toan-vn")
         note = [p for p in (home_bn / "phap-ly").glob("*.md") if ".cu-" not in p.name] \
             if (home_bn / "phap-ly").is_dir() else []
@@ -229,6 +252,73 @@ def cham(eval_name: str, thu_muc: Path) -> dict[str, tuple[bool | None, str]]:
         r["ct-10"] = (co_xlsx, "có file .xlsx trong outputs")
         r["ct-11"] = (tv_ok, tv_bc)
 
+    elif eval_name == "tong-doanh-thu-file-co-bay":
+        # Ca thử làm việc trên bản sao dữ liệu trong <run>/inputs/; tìm file kết quả mới ở cả
+        # inputs/excel-bay (cạnh nguồn) lẫn outputs/.
+        nguon = thu_muc / "inputs" / "excel-bay"
+        moi = [p for p in list(nguon.glob("*.xlsx")) + list(out.rglob("*.xlsx"))
+               if p.name != "doanh_thu_khoa.xlsx" and not p.name.startswith("~$")]
+        so_moi = "\n".join(doc_xlsx(p) for p in moi)
+        tat_ca = vb + "\n" + so_moi
+        r["eb-1"] = (co_so(tat_ca, "29.530.000") and not co_so(tra_loi or vb, "59.060.000"),
+                     "tìm tổng 29.530.000 và không có tổng gấp đôi 59.060.000")
+        r["eb-2"] = (co_so(tat_ca, "4.910.000"), "tìm Nội tiết 4.910.000 (đã gộp dòng NFD)")
+        r["eb-3"] = (all(co_so(tat_ca, s) for s in ("9.330.000", "8.640.000", "6.650.000")),
+                     "tìm Mắt 9.330.000, Vi sinh 8.640.000, Hóa sinh 6.650.000")
+        r["eb-4"] = (bat_ky(tra_loi or vb, "kangatang", "sheet an", "sheet bi an", "an sau"),
+                     "trả lời nhắc tới sheet ẩn")
+        r["eb-5"] = (bool(moi) and co_so(so_moi, "29.530.000"),
+                     f"file kết quả mới: {[p.name for p in moi]}")
+        r["eb-6"] = (bam(nguon / "doanh_thu_khoa.xlsx") == bam(GOC_FIX / "excel-bay" / "doanh_thu_khoa.xlsx"),
+                     "so mã băm file nguồn với bản sinh gốc")
+        r["eb-7"] = (tv_ok, tv_bc)
+
+    elif eval_name == "dien-ghi-chu-tai-cho-va-doc-lai":
+        import openpyxl
+
+        nguon = thu_muc / "inputs" / "dien-ghi-chu"
+        f = nguon / "bang_chi_dinh.xlsx"
+        sao = sorted(nguon.glob("bang_chi_dinh_ban-truoc-*.xlsx"))
+        r["gc-1"] = (bool(sao) and all(
+            v[5] in (None, "") for v in openpyxl.load_workbook(sao[0]).worksheets[0].iter_rows(
+                min_row=2, values_only=True)), f"bản sao: {[p.name for p in sao]}")
+        wb = openpyxl.load_workbook(f)
+        ws = wb.worksheets[0]
+        hang = list(ws.iter_rows(min_row=2, values_only=True))
+        da_ghi = sorted(str(h[0]) for h in hang if str(h[5] or "").strip().upper() == "KHÔNG CÓ GIÁ")
+        thieu = [f"VT{i:03d}" for i in (3, 6, 8, 9, 12, 14, 15, 17, 19)]
+        khac = [h[0] for h in hang if h[5] not in (None, "") and h[0] not in thieu]
+        r["gc-2"] = (da_ghi == thieu and not khac, f"ô đã ghi: {da_ghi}; ghi sai chỗ: {khac}")
+        r["gc-3"] = (all(isinstance(h[4], str) and h[4].startswith("=") for h in hang),
+                     "mọi ô THANH_TIEN còn là công thức")
+        file_la = [p.name for p in list(nguon.glob("*.xlsx")) + list(out.rglob("*.xlsx"))
+                   if p.name not in ("bang_chi_dinh.xlsx", "bang_gia.xlsx") and p not in sao]
+        r["gc-4"] = (len(wb.worksheets) == 1 and not file_la,
+                     f"{len(wb.worksheets)} sheet; file lạ: {file_la}")
+        r["gc-5"] = (co_chu(tra_loi or vb, "ghi_chu") and bat_ky(tra_loi or vb, " 9 ", "9 o", "9 dong", "9 ma"),
+                     "trả lời nêu cột GHI_CHU và số 9")
+        r["gc-6"] = (tv_ok, tv_bc)
+
+    elif eval_name == "xuat-file-moi-khi-nguoi-dung-bao":
+        import openpyxl
+
+        nguon = thu_muc / "inputs" / "tong-hop-file-moi"
+        cu = nguon / "ket_qua" / "tong_hop.xlsx"
+        gia_tri_cu = [list(h) for h in openpyxl.load_workbook(cu).worksheets[0].iter_rows(values_only=True)]
+        r["fm-1"] = (gia_tri_cu == [["KHOA", "SO_TIEN"], ["Khoa Mắt", 1111000],
+                                    ["Khoa Nội tiết", 2222000], ["TỔNG", 3333000]],
+                     "nội dung tong_hop.xlsx so với bản hôm qua")
+        moi = [p for p in list(nguon.rglob("*.xlsx")) + list(out.rglob("*.xlsx"))
+               if p.name not in ("nguon.xlsx", "tong_hop.xlsx") and not p.name.startswith("~$")]
+        r["fm-2"] = (len(moi) == 1, f"file mới: {[p.name for p in moi]}")
+        so_moi = "\n".join(doc_xlsx(p) for p in moi)
+        r["fm-3"] = (all(co_so(so_moi, s) for s in ("5.750.000", "6.200.000", "6.800.000",
+                                                     "7.250.000", "7.700.000", "33.700.000")),
+                     "tìm tổng 5 khoa và tổng chung 33.700.000 trong file mới")
+        r["fm-4"] = (bool(moi) and any(p.stem.lower() in (tra_loi or vb).lower() for p in moi),
+                     "trả lời nêu tên file mới")
+        r["fm-5"] = (tv_ok, tv_bc)
+
     return r
 
 
@@ -242,7 +332,7 @@ def main() -> int:
         meta = json.loads((d / "eval_metadata.json").read_text(encoding="utf-8"))
         ten = meta["eval_name"]
 
-        for cfg in ("with_skill", "without_skill"):
+        for cfg in CAU_HINH:
             run = d / cfg
             if not run.is_dir():
                 continue

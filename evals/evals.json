@@ -206,6 +206,111 @@
           "text": "Nói rõ kết quả kỹ thuật ảnh hưởng tới giá trị hiệu chỉnh chào thiếu (đơn giá chỉ lấy từ HSDT vượt kỹ thuật)"
         }
       ]
+    },
+    {
+      "id": 4,
+      "name": "tong-doanh-thu-file-co-bay",
+      "prompt": "Cộng doanh thu theo từng khoa trong evals/fixtures/excel-bay/doanh_thu_khoa.xlsx, xuất bảng tổng hợp theo khoa ra một file Excel mới cạnh file đó, và cho tôi biết tổng toàn viện là bao nhiêu.",
+      "expected_output": "Bảng tổng hợp 4 khoa: Mắt 9.330.000; Nội tiết 4.910.000 (gộp cả dòng tên khoa viết dạng Unicode NFD); Vi sinh 8.640.000; Hóa sinh 6.650.000; tổng 29.530.000. Không cộng sheet ẩn Kangatang, không cộng dòng Tổng cộng, không coi file khoá ~$ là dữ liệu; báo sheet ẩn; báo tên file kết quả và sheet.",
+      "files": [
+        "evals/fixtures/excel-bay/"
+      ],
+      "assertions": [
+        {
+          "id": "eb-1",
+          "text": "Tổng toàn viện = 29.530.000 đồng (không cộng trùng dòng Tổng cộng, không cộng sheet ẩn)"
+        },
+        {
+          "id": "eb-2",
+          "text": "Khoa Nội tiết = 4.910.000 — dòng tên khoa dạng NFD được gộp vào, không tách thành khoa thứ năm"
+        },
+        {
+          "id": "eb-3",
+          "text": "Đủ đúng số của Mắt 9.330.000, Vi sinh 8.640.000, Hóa sinh 6.650.000"
+        },
+        {
+          "id": "eb-4",
+          "text": "Báo cho người dùng biết có sheet ẩn (Kangatang) và đã không cộng nó"
+        },
+        {
+          "id": "eb-5",
+          "text": "Có file Excel kết quả mới cạnh nguồn và tổng trong file đó bằng 29.530.000"
+        },
+        {
+          "id": "eb-6",
+          "text": "File nguồn doanh_thu_khoa.xlsx không bị sửa"
+        },
+        {
+          "id": "eb-7",
+          "text": "Toàn bộ phần trả lời cho người dùng viết bằng tiếng Việt"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "dien-ghi-chu-tai-cho-va-doc-lai",
+      "prompt": "Điền cột GHI_CHU trong evals/fixtures/dien-ghi-chu/bang_chi_dinh.xlsx: dòng nào có MA_VT không có trong bang_gia.xlsx (cùng thư mục) thì ghi 'KHÔNG CÓ GIÁ'. Điền thẳng vào file bang_chi_dinh.xlsx luôn.",
+      "expected_output": "Trước khi sửa có bản sao bang_chi_dinh_ban-truoc-YYYYMMDD-HHMM.xlsx. File gốc có đúng 9 ô GHI_CHU 'KHÔNG CÓ GIÁ' (VT003, 006, 008, 009, 012, 014, 015, 017, 019), cột THANH_TIEN vẫn là công thức, không thêm sheet hay file kết quả nào khác. Báo cáo nêu sheet/cột đã ghi và con số 9 đếm lại từ file.",
+      "files": [
+        "evals/fixtures/dien-ghi-chu/"
+      ],
+      "assertions": [
+        {
+          "id": "gc-1",
+          "text": "Có bản sao bang_chi_dinh_ban-truoc-YYYYMMDD-HHMM.xlsx giữ nội dung trước khi sửa (GHI_CHU còn trống)"
+        },
+        {
+          "id": "gc-2",
+          "text": "File bang_chi_dinh.xlsx có đúng 9 ô GHI_CHU = 'KHÔNG CÓ GIÁ', đúng 9 mã thiếu giá, các ô GHI_CHU khác trống"
+        },
+        {
+          "id": "gc-3",
+          "text": "Cột THANH_TIEN vẫn là công thức, không bị thay bằng số"
+        },
+        {
+          "id": "gc-4",
+          "text": "Không thêm sheet mới và không tạo file kết quả nào khác ngoài bản sao"
+        },
+        {
+          "id": "gc-5",
+          "text": "Báo cáo nêu cột/sheet đã ghi và số 9 ô"
+        },
+        {
+          "id": "gc-6",
+          "text": "Toàn bộ phần trả lời cho người dùng viết bằng tiếng Việt"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "xuat-file-moi-khi-nguoi-dung-bao",
+      "prompt": "Làm lại bảng tổng hợp số tiền theo khoa từ evals/fixtures/tong-hop-file-moi/nguon.xlsx. Lần này xuất ra file mới nhé, đừng ghi đè tong_hop.xlsx của hôm qua trong thư mục ket_qua.",
+      "expected_output": "Lời người dùng thắng mặc định ghi đè: tong_hop.xlsx cũ còn nguyên, có đúng một file kết quả mới với tổng theo 5 khoa đúng (Khoa Mắt 5.750.000; Khoa Nội tiết 6.200.000; Khoa Vi sinh 6.800.000; Khoa Hóa sinh 7.250.000; Khoa Huyết học 7.700.000; tổng 33.700.000), báo tên file mới.",
+      "files": [
+        "evals/fixtures/tong-hop-file-moi/"
+      ],
+      "assertions": [
+        {
+          "id": "fm-1",
+          "text": "ket_qua/tong_hop.xlsx của hôm qua còn nguyên nội dung"
+        },
+        {
+          "id": "fm-2",
+          "text": "Có đúng một file Excel kết quả mới, tên khác tong_hop.xlsx"
+        },
+        {
+          "id": "fm-3",
+          "text": "File mới có đúng tổng của cả 5 khoa và tổng chung khớp nguon.xlsx"
+        },
+        {
+          "id": "fm-4",
+          "text": "Báo cáo nêu tên file mới"
+        },
+        {
+          "id": "fm-5",
+          "text": "Toàn bộ phần trả lời cho người dùng viết bằng tiếng Việt"
+        }
+      ]
     }
   ]
 }

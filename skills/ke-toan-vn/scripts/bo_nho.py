@@ -40,7 +40,7 @@ from _chung import home_don_vi, in_json, tim_home  # noqa: E402
 
 # TTL theo mức độ biến động. Không dùng một hạn chung — các mảng biến động rất khác nhau.
 TTL_NGAY = {
-    "dau-thau": 45,    # NĐ 214/2025 mới hiệu lực 8/2025 và ĐÃ CÓ dự thảo sửa
+    "dau-thau": 45,    # NĐ 214/2025 sửa nhiều lần, có dự thảo viết lại Luật Đấu thầu
     "thue": 60,        # thuế suất/ngưỡng đổi 3 lần trong 18 tháng
     "hoa-don": 90,     # đổi theo nghị định
     "tai-khoan": 180,  # TT 99/2025 thay TT 200 từ năm tài chính 2026, TT 58/2026 thay TT 132

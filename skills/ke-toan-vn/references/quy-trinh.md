@@ -66,7 +66,7 @@ Kết quả là JSON có `trang_thai`:
 
 `bo_cuc_thay_doi` có mục `muc_do: vo_hai` nghĩa là bản kết xuất có cột thêm/bớt/đổi chỗ ở chỗ quy
 trình không dùng theo vị trí. Kết quả vẫn được ghi (cột được tìm theo tên), nhưng phải báo người
-dùng. Bố cục được kiểm TRƯỚC khi đọc dữ liệu — không còn chuyện ghi file rồi mới cảnh báo.
+dùng. Bố cục được kiểm TRƯỚC khi đọc dữ liệu, nên cảnh báo bố cục có trước khi file nào được ghi.
 
 Mỗi lần chạy (trừ `--xem-truoc`, `--khong-ghi-lich-su`) ghi hồ sơ kiểm toán: mã băm nguồn, quy
 trình, danh mục, kết quả, và `bat_bien` (bảo toàn dòng/tiền, đọc lại file). Xem
@@ -97,7 +97,7 @@ mo_ta = "Một câu nói việc này làm gì"
 theo_doi = ["MADOITUONG"]          # cột cần chặn giá trị mới (xem trên)
 cau_hoi_mo = ["Câu hỏi người dùng chưa trả lời — mỗi lần chạy sẽ nhắc lại"]
 
-[[nhat_ky]]                        # ai chốt gì, khi nào — thay cho docstring của script cũ
+[[nhat_ky]]                        # ai chốt gì, khi nào
 ngay = 2026-10-07
 noi_dung = "Kế toán chốt 6 quy tắc cho tháng 09/2026"
 ```

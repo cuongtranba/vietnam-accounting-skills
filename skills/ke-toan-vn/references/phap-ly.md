@@ -17,10 +17,9 @@ Hai cái bẫy có thật, đã kiểm chứng:
 | 500 triệu/năm | Luật 149/2025/QH15, rồi NĐ 68/2026/NĐ-CP (05/3/2026) | 01/01/2026 | ❌ đã bị sửa |
 | **1 tỷ/năm** | **NĐ 141/2026/NĐ-CP (29/4/2026)** sửa NĐ 68/2026 | **01/01/2026** (hồi tố) | ✅ hiện hành |
 
-**Bốn con số trong hai năm.** Trả lời từ trí nhớ gần như chắc chắn sai — và ngay cả bản đồ này
-cũng đã từng sai: bản viết ngày 2026-09-10 ghi 500 triệu là mức hiện hành, không biết NĐ 141/2026
-đã nâng lên 1 tỷ từ tháng 4. Chính quy tắc "phải hỏi thêm văn bản còn hiệu lực không" ở dưới
-mới là thứ bắt được.
+**Bốn con số trong hai năm.** Trả lời từ trí nhớ gần như chắc chắn sai, và bản đồ này cũng có thể
+đã cũ so với văn bản mới nhất — quy tắc "phải hỏi thêm văn bản còn hiệu lực không" ở dưới là thứ
+bắt được thay đổi.
 
 Lưu ý cấu trúc quan trọng: từ 2026 con số này **không còn nằm trong luật** mà được giao cho
 Chính phủ quy định bằng nghị định. Nghĩa là nó có thể đổi nhanh hơn trước — theo dõi nghị định,
@@ -46,7 +45,7 @@ văn bản nào sửa hoặc thay chưa? Ghi kết quả vào trường `thay_th
 Nếu không đối chiếu được với nguồn `.gov.vn`, ghi `do_tin_cay: trung_binh` và **nói thẳng với người
 dùng là cần kiểm tra lại** trước khi dùng cho việc quan trọng.
 
-## Bản đồ văn bản (tình trạng ngày 2026-09-10)
+## Bản đồ văn bản (ngày kiểm: xem đầu file và ghi chú ở từng dòng)
 
 ### Chế độ kế toán — chọn theo LOẠI ĐƠN VỊ và ngày BẮT ĐẦU năm tài chính
 
@@ -123,7 +122,7 @@ thói quen nghề vẫn nói 20 triệu.
 | QĐ 1450/QĐ-TCT | **Chuẩn dữ liệu XML** hóa đơn điện tử (XSD, kiểu và độ dài từng trường) | | có QĐ sửa đổi (vd 1510/QĐ-TCT); kiểm lại xem NĐ 254/2026 có ban hành chuẩn mới chưa |
 
 ⚠️ Cả NĐ 123/2020 và NĐ 70/2025 **đều đã hết hiệu lực** (Điều 43 NĐ 254/2026). Rất nhiều tài liệu
-và cả file này (bản 2026-09-10) từng ghi hai văn bản đó là hiện hành — luôn kiểm lại trước khi trích.
+vẫn ghi hai văn bản đó là hiện hành — kiểm lại trước khi trích.
 
 Điểm mới đáng chú ý của NĐ 254/2026: lần đầu gom **8 trường hợp không phải dùng HĐĐT** vào một điều
 (Điều 7); sửa nhiều quy định về **thời điểm lập hóa đơn** (đặt cọc dịch vụ chưa phải xuất hóa đơn;

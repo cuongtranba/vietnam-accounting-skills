@@ -99,7 +99,7 @@ tôi tìm được có cộng lại thành chênh lệch tổng không?" trướ
 ```bash
 doi_chieu.py bang_a.xlsx bang_b.xlsx \
     --khoa "mst_ban,so_hd" \
-    --so-sanh "tong_cong" \
+    --tien "tong_cong" \
     --nguong 1 \
     --ra ket_qua.xlsx
 ```

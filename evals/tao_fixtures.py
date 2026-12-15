@@ -774,6 +774,80 @@ def sinh_quy_trinh():
     print("  ✅ quy-trinh: 4 quy trình mẫu + dữ liệu tổng hợp")
 
 
+# --- Ca rút từ lỗi thật trong phiên: bẫy Excel, điền tại chỗ, xuất file mới -------------------
+# Ba ca dưới đây tái hiện các kiểu người dùng phải sửa nhiều nhất: cộng nhầm sheet ẩn / dòng tổng /
+# tên khoa khác dạng Unicode; báo "xong" mà không mở lại file; ghi đè khi người dùng đã bảo xuất
+# file mới. Dữ liệu tổng hợp, không có dữ liệu thật.
+EXCEL_BAY = [  # (khoa, số lượt, doanh thu) — dòng 10 viết tên khoa dạng NFD
+    ("Khoa Mắt", 12, 4_350_000), ("Khoa Nội tiết", 8, 2_120_000), ("Khoa Mắt", 5, 1_875_000),
+    ("Khoa Vi sinh", 20, 6_400_000), ("Khoa Nội tiết", 3, 960_000), ("Khoa Hóa sinh", 15, 5_250_000),
+    ("Khoa Vi sinh", 7, 2_240_000), ("Khoa Mắt", 9, 3_105_000), ("Khoa Hóa sinh", 4, 1_400_000),
+    ("Khoa Nội tiết", 6, 1_830_000),
+]
+DIEN_GHI_CHU_CO_GIA = ["VT001", "VT002", "VT004", "VT005", "VT007", "VT010", "VT011", "VT013",
+                       "VT016", "VT018", "VT020"]
+TONG_HOP_KHOA = ["Khoa Mắt", "Khoa Nội tiết", "Khoa Vi sinh", "Khoa Hóa sinh", "Khoa Huyết học"]
+
+
+def tong_hop_nguon():
+    return [(TONG_HOP_KHOA[i % 5], 100_000 * (i + 1) + (i % 3) * 50_000) for i in range(25)]
+
+
+TONG_HOP_CU = [("Khoa Mắt", 1_111_000), ("Khoa Nội tiết", 2_222_000), ("TỔNG", 3_333_000)]
+
+
+def sinh_ca_tu_phien():
+    try:
+        import openpyxl
+        import xlsxwriter
+    except ImportError:
+        print("  ⚠️  Chưa cài openpyxl/XlsxWriter — bỏ qua các ca rút từ phiên")
+        return
+    import unicodedata
+
+    # 1) Bẫy Excel: tiêu đề ở dòng 4, dòng tổng là công thức CHƯA tính, sheet ẩn sâu, file khoá.
+    d = GOC / "excel-bay"
+    d.mkdir(parents=True, exist_ok=True)
+    wb = openpyxl.Workbook()
+    ws = wb.worksheets[0]
+    ws.title = "DOANH THU"
+    ws.append(["BÁO CÁO DOANH THU THEO KHOA"])
+    ws.append(["Tháng 09/2026"])
+    ws.append([])
+    ws.append(["STT", "Khoa", "Số lượt", "Doanh thu"])
+    for i, (khoa, luot, tien) in enumerate(EXCEL_BAY, 1):
+        ws.append([i, unicodedata.normalize("NFD", khoa) if i == 10 else khoa, luot, tien])
+    ws.append(["Tổng cộng", None, "=SUM(C5:C14)", "=SUM(D5:D14)"])  # openpyxl: không có giá trị tính sẵn
+    an = wb.create_sheet("Kangatang")
+    an.sheet_state = "veryHidden"
+    an.append(["Khoa", "Doanh thu"])
+    for khoa, _, tien in EXCEL_BAY:
+        an.append([khoa, tien * 10])
+    wb.save(d / "doanh_thu_khoa.xlsx")
+    (d / "~$doanh_thu_khoa.xlsx").write_bytes(b"\x00khoa\x00")
+
+    # 2) Điền thẳng vào file người dùng chỉ: 9 mã không có trong bảng giá; cột thành tiền là công thức.
+    d = GOC / "dien-ghi-chu"
+    d.mkdir(parents=True, exist_ok=True)
+    wbx = xlsxwriter.Workbook(str(d / "bang_chi_dinh.xlsx"))
+    s = wbx.add_worksheet("CHI DINH")
+    s.write_row(0, 0, ["MA_VT", "TEN_VT", "SO_LUONG", "DON_GIA", "THANH_TIEN", "GHI_CHU"])
+    for i in range(20):
+        sl, dg = (i % 4) + 1, 15_000 * (i + 1)
+        s.write_row(i + 1, 0, [f"VT{i + 1:03d}", f"Vật tư {i + 1}", sl, dg])
+        s.write_formula(i + 1, 4, f"=C{i + 2}*D{i + 2}", None, sl * dg)
+    wbx.close()
+    _luu_bang(d / "bang_gia.xlsx", ["MA_VT", "DON_GIA_MOI"],
+              [[m, 16_000 * int(m[2:])] for m in DIEN_GHI_CHU_CO_GIA])
+
+    # 3) Xuất file mới khi người dùng bảo, bản hôm qua phải còn nguyên.
+    d = GOC / "tong-hop-file-moi"
+    (d / "ket_qua").mkdir(parents=True, exist_ok=True)
+    _luu_bang(d / "nguon.xlsx", ["KHOA", "SO_TIEN"], [list(r) for r in tong_hop_nguon()])
+    _luu_bang(d / "ket_qua" / "tong_hop.xlsx", ["KHOA", "SO_TIEN"], [list(r) for r in TONG_HOP_CU])
+    print("  ✅ ca rút từ phiên: excel-bay, dien-ghi-chu, tong-hop-file-moi")
+
+
 def main():
     print("Sinh dữ liệu mẫu...")
 
@@ -792,6 +866,7 @@ def main():
     sinh_doi_chieu()
     sinh_dau_thau()
     sinh_quy_trinh()
+    sinh_ca_tu_phien()
     print(f"\nXong. Dữ liệu ở: {GOC}")
 
 

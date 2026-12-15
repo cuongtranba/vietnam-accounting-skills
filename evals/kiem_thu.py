@@ -323,6 +323,23 @@ kiem("mỗi dòng B chỉ ghép một lần; '007' và '7' là hai bệnh nhân 
      d["ket_qua"][0]["theo_ket_qua"], {"KHỚP": 1, "CHỈ CÓ A": 1, "LỆCH": 1, "CHỈ CÓ B": 1})
 
 print()
+print("Khám file Excel — sheet ẩn, tiêu đề không ở dòng 1, công thức chưa tính, file khoá")
+d = chay(str(SCRIPTS / "kham_xlsx.py"), str(FIX / "excel-bay"))
+kiem("file khoá ~$ bị bỏ qua, không khám như dữ liệu", (len(d["tep"]), d["bo_qua_file_khoa"]),
+     (1, ["~$doanh_thu_khoa.xlsx"]))
+f = d["tep"][0]
+sh = {s["ten"]: s for s in f["sheet"]}
+kiem("sheet ẩn sâu được báo", sh["Kangatang"]["trang_thai"], "veryHidden")
+kiem("dòng tiêu đề thật là dòng 4", (sh["DOANH THU"]["dong_tieu_de"], sh["DOANH THU"]["tieu_de"]),
+     (4, ["STT", "Khoa", "Số lượt", "Doanh thu"]))
+kiem("2 ô công thức chưa có giá trị tính sẵn", sh["DOANH THU"]["cong_thuc_chua_co_gia_tri"], 2)
+kiem("cảnh báo file đang mở và sheet ẩn",
+     sum(1 for c in f["canh_bao"] if "~$" in c or "Kangatang" in c), 2)
+kiem("không in dòng dữ liệu nào ra JSON", "4350000" in json.dumps(d), False)
+d = chay(str(SCRIPTS / "kham_xlsx.py"), str(FIX / "dien-ghi-chu" / "bang_chi_dinh.xlsx"))
+kiem("công thức có giá trị tính sẵn thì không cảnh báo",
+     d["tep"][0]["sheet"][0]["cong_thuc_chua_co_gia_tri"], 0)
+
 if loi:
     print(f"❌ {len(loi)} phép kiểm thất bại: {', '.join(loi)}")
     sys.exit(1)

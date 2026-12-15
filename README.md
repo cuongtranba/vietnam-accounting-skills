@@ -139,6 +139,7 @@ skills/ke-toan-vn/
     ├── ho_so_kiem_toan.py   hồ sơ lần chạy: kiểm, phát lại, ghi nhận duyệt, xuất gói
     ├── doi_chieu.py      đối chiếu hai bảng
     ├── chuan_hoa.py      chuẩn hoá số/ngày/MST/Unicode
+    ├── kham_xlsx.py      khám cấu trúc file Excel (sheet ẩn, tiêu đề, công thức chưa tính)
     ├── kiem_tra_mst.py   kiểm mã số thuế
     ├── bo_nho.py         bộ nhớ
     ├── quy_trinh.py      chạy việc định kỳ đã ghi nhớ (tách / lọc / đối chiếu)

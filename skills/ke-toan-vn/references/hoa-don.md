@@ -34,7 +34,7 @@ Chuẩn dữ liệu do Tổng cục Thuế quy định tại **QĐ 1450/QĐ-TCT*
     <TTChung>                       Thông tin chung
       <KHMSHDon>1</KHMSHDon>        Ký hiệu mẫu số (1=GTGT, 2=bán hàng, 3=tài sản công, 4=dự trữ QG)
       <KHHDon>C25TAA</KHHDon>       Ký hiệu hóa đơn
-      <SHDon>00000123</SHDon>       Số hóa đơn — 8 chữ số (khoản 3 Điều 10 NĐ 123/2020)
+      <SHDon>00000123</SHDon>       Số hóa đơn — 8 chữ số (NĐ 123/2020 với hóa đơn lập trước 01/7/2026; từ 01/7/2026 tra điều tương ứng của NĐ 254/2026)
       <NLap>2026-07-15</NLap>       Ngày lập
       <DVTTe>VND</DVTTe>            Đơn vị tiền tệ
       <TGia>1</TGia>                Tỷ giá
