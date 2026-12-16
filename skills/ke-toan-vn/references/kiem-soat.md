@@ -72,7 +72,7 @@ Sau khi có người đồng ý, `quy_trinh.py` từ chối ghi đè file kết 
 
 Truyền `--don-vi <mã>` (hoặc đặt `KE_TOAN_VN_DON_VI`). Quy trình, danh mục, quy ước và hồ sơ của đơn vị đó nằm ở `<bộ nhớ>/don-vi/<mã>/`, và không đơn vị nào thấy của đơn vị khác. Ghi chú pháp lý thì dùng chung.
 
-Mã đơn vị chỉ gồm `a-z`, `0-9` và `-`. Không có mã thì dùng thẳng `<bộ nhớ>/`, như trước.
+Mã đơn vị chỉ gồm `a-z`, `0-9` và `-`. Không có mã thì dùng thẳng `<bộ nhớ>/`.
 
 Có thể khai hồ sơ đơn vị trong `don-vi.toml`:
 

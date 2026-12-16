@@ -98,14 +98,14 @@ do_tin_cay: cao             # cao = đối chiếu được .gov.vn | trung_binh
 
 | Loại kiến thức | TTL | Vì sao |
 |---|---|---|
-| Đấu thầu (NĐ 214/2025, TT 79+80/2025) | **45 ngày** | NĐ 214/2025 mới hiệu lực 8/2025 và **đã có dự thảo sửa** |
+| Đấu thầu (NĐ 214/2025, TT 79+80/2025) | **45 ngày** | NĐ 214/2025 đã được sửa ba lần trong năm 2026, và **có dự thảo viết lại toàn bộ Luật Đấu thầu** (xem `references/phap-ly.md`) |
 | Thuế suất, ngưỡng, hạn nộp, mẫu tờ khai | 60 ngày | Đổi 3 lần trong 18 tháng |
 | Quy định hóa đơn (NĐ 254/2026, TT 91/2026) | 90 ngày | Đổi theo nghị định — NĐ 254/2026 vừa thay NĐ 123/2020 và NĐ 70/2025 từ 01/7/2026 |
 | Hệ thống tài khoản (TT 99/2025, TT 200, TT 133, TT 58/2026, TT 24/2024) | 180 ngày | TT 99 thay TT 200 từ năm tài chính 2026, TT 58 thay TT 132 từ 01/7/2026 |
 
 **Ghi chú hết hạn không bị xoá.** Nó được đánh dấu `qua_han` trong INDEX. Trước khi dùng phải tra
 lại và ghi đè, nhưng giữ nội dung cũ lại rất có ích: kế toán thường xuyên phải rà soát kỳ trước,
-và câu "trước đây là 200 triệu, từ 01/01/2026 là 500 triệu" hữu ích hơn nhiều so với chỉ biết
+và câu "tới hết 2025 là 100 triệu, từ 01/01/2026 là 1 tỷ (hồi tố)" hữu ích hơn nhiều so với chỉ biết
 con số hiện tại.
 
 Khi phát hiện một văn bản đã bị thay, điền `thay_the_boi` và đổi `tinh_trang: het_hieu_luc`.

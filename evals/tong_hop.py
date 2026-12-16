@@ -18,7 +18,8 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-CAU_HINH = ("with_skill", "without_skill")
+# Cặp (bản cần đo, bản đối chứng). Thư mục ca thử có new_skill thì so skill mới với skill cũ.
+CAP_CAU_HINH = (("with_skill", "without_skill"), ("new_skill", "old_skill"))
 
 
 def thong_ke(ds: list[float]) -> dict:
@@ -34,6 +35,9 @@ def thong_ke(ds: list[float]) -> dict:
 
 def main() -> int:
     goc = Path(sys.argv[1]).expanduser()
+    CAU_HINH = next((c for c in reversed(CAP_CAU_HINH) if any((d / c[0]).is_dir() for d in goc.iterdir())),
+                    CAP_CAU_HINH[0])
+    CHINH, DOI_CHUNG = CAU_HINH
     runs, theo_cau_hinh = [], {c: {"pr": [], "t": [], "tok": []} for c in CAU_HINH}
 
     for d in sorted(goc.iterdir()):
@@ -80,17 +84,17 @@ def main() -> int:
             theo_cau_hinh[cfg]["t"].append(giay)
             theo_cau_hinh[cfg]["tok"].append(tok)
 
-    # with_skill đứng trước bản đối chứng của nó trong viewer
-    runs.sort(key=lambda r: (r["eval_id"], r["configuration"] != "with_skill"))
+    # bản cần đo đứng trước bản đối chứng của nó trong viewer
+    runs.sort(key=lambda r: (r["eval_id"], r["configuration"] != CHINH))
 
     tt = {c: {"pass_rate": thong_ke(v["pr"]),
               "time_seconds": thong_ke(v["t"]),
               "tokens": thong_ke(v["tok"])}
           for c, v in theo_cau_hinh.items()}
     tt["delta"] = {
-        "pass_rate": f"{tt['with_skill']['pass_rate']['mean'] - tt['without_skill']['pass_rate']['mean']:+.4f}",
-        "time_seconds": f"{tt['with_skill']['time_seconds']['mean'] - tt['without_skill']['time_seconds']['mean']:+.1f}",
-        "tokens": f"{tt['with_skill']['tokens']['mean'] - tt['without_skill']['tokens']['mean']:+.0f}",
+        "pass_rate": f"{tt[CHINH]['pass_rate']['mean'] - tt[DOI_CHUNG]['pass_rate']['mean']:+.4f}",
+        "time_seconds": f"{tt[CHINH]['time_seconds']['mean'] - tt[DOI_CHUNG]['time_seconds']['mean']:+.1f}",
+        "tokens": f"{tt[CHINH]['tokens']['mean'] - tt[DOI_CHUNG]['tokens']['mean']:+.0f}",
     }
 
     bm = {
@@ -110,7 +114,7 @@ def main() -> int:
     (goc / "benchmark.json").write_text(
         json.dumps(bm, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    print(f"{'Ca thử':<34}{'có skill':>22}{'không skill':>22}")
+    print(f"{'Ca thử':<34}{CHINH:>22}{DOI_CHUNG:>22}")
     for eid in bm["metadata"]["evals_run"]:
         hang = {r["configuration"]: r for r in runs if r["eval_id"] == eid}
         ten = next(iter(hang.values()))["eval_name"]
@@ -122,8 +126,8 @@ def main() -> int:
         print(f"{ten:<34}{o[0]:>22}{o[1]:>22}")
     print()
     print(f"{'TRUNG BÌNH':<34}"
-          f"{tt['with_skill']['pass_rate']['mean']:>21.0%} "
-          f"{tt['without_skill']['pass_rate']['mean']:>21.0%}")
+          f"{tt[CHINH]['pass_rate']['mean']:>21.0%} "
+          f"{tt[DOI_CHUNG]['pass_rate']['mean']:>21.0%}")
     print(f"Delta pass_rate: {tt['delta']['pass_rate']}  |  "
           f"thời gian: {tt['delta']['time_seconds']}s  |  token: {tt['delta']['tokens']}")
     print(f"\nĐã ghi {goc / 'benchmark.json'}")

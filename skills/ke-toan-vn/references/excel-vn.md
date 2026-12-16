@@ -100,6 +100,7 @@ hỏng âm thầm khi đi qua thư viện, và người dùng chỉ phát hiện
 ## Lệnh
 
 ```bash
+kham_xlsx.py <file.xlsx|thư mục>   # khám trước: sheet ẩn, dòng tiêu đề, công thức chưa tính, file khoá ~$
 chuan_hoa.py <file.xlsx|csv> --ra sach.csv
 chuan_hoa.py <file.xlsx> --cot-tien "tien_hang,tien_thue" --cot-ngay "ngay" --cot-mst "mst_ban"
 ```

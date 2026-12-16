@@ -1,6 +1,6 @@
 ---
 name: ke-toan-vn
-description: "Vietnamese accounting and bid-evaluation assistant. Use for Vietnamese invoices, tax, bookkeeping, recurring monthly reports and tender evaluation: e-invoice XML/PDF extraction (hóa đơn điện tử), bảng kê mua vào/bán ra for HTKK or MISA, reconciliation (đối chiếu sổ sách, công nợ, xuất nhập tồn), cleaning Vietnamese spreadsheets, MST validation, tax-rule questions (GTGT, TNDN, TNCN, which accounting regime applies — TT 99/2025, TT 200, TT 133, TT 58/2026, TT 24/2024), monthly reports from software exports (tách/lọc dữ liệu theo khoa/phòng, doanh thu theo khoa, doanh thu tính thuế, chia tiền công, hao phí, dò đơn giá), and evaluating bids as bên mời thầu (chấm thầu, so sánh HSDT, giá đánh giá, hiệu chỉnh sai lệch). Trigger on accounting vocabulary even in casual phrasing (hóa đơn, bảng kê, tờ khai, quyết toán, sổ cái, công nợ, HTKK, MISA, HSDT, HSMT, gói thầu, khoa/phòng, đơn giá, 'làm tương tự tháng trước') and whenever a spreadsheet or PDF is clearly Vietnamese accounting or tender data. Do NOT use for generic spreadsheet/PDF work without that context."
+description: "Vietnamese accounting and bid-evaluation assistant. Use for Vietnamese invoices, tax, bookkeeping, monthly reports and tenders: e-invoice XML/PDF extraction (hóa đơn điện tử), bảng kê mua vào/bán ra for HTKK or MISA, reconciliation (đối chiếu sổ sách, công nợ, xuất nhập tồn), cleaning Vietnamese spreadsheets, MST validation, tax and accounting-regime questions (GTGT, TNDN, TNCN, TT 99/2025, TT 200, TT 133, TT 58/2026, TT 24/2024), monthly reports from software exports (tách/lọc dữ liệu theo khoa/phòng, doanh thu theo khoa, doanh thu tính thuế, chia tiền công, hao phí, dò đơn giá), and evaluating bids as bên mời thầu (chấm thầu, so sánh HSDT, giá đánh giá, hiệu chỉnh sai lệch). Trigger on accounting vocabulary even in casual phrasing (hóa đơn, bảng kê, tờ khai, quyết toán, sổ cái, công nợ, HTKK, MISA, HSDT, HSMT, gói thầu, đơn giá, 'làm tương tự tháng trước') and whenever a spreadsheet or PDF is clearly Vietnamese accounting or tender data. Do NOT use for generic spreadsheet/PDF work without that context."
 ---
 
 # Kế toán & chấm thầu Việt Nam
@@ -20,6 +20,7 @@ cơ học nhanh và chính xác, chỉ ra chỗ đáng ngờ, rồi để họ q
 |---|---|---|
 | Bóc tách hóa đơn PDF/XML → Excel | `references/hoa-don.md` | `doc_hoa_don.py` |
 | Đối chiếu, tìm chênh lệch | `references/doi-chieu.md` | `doi_chieu.py` |
+| Xem cấu trúc file Excel trước khi xử lý (sheet ẩn, dòng tiêu đề, công thức chưa tính, file đang mở, .xls cũ) | `references/excel-vn.md` | `kham_xlsx.py` |
 | Làm sạch / gộp / chuẩn hoá Excel | `references/excel-vn.md` | `chuan_hoa.py` |
 | Lập bảng kê, tờ khai, báo cáo | `references/bao-cao.md` | — |
 | Việc lặp lại hằng tháng: tách theo khoa, lọc bản kết xuất, đối chiếu hai nguồn — và mọi câu "ghi nhớ", "làm tương tự", "như tháng trước" | `references/quy-trinh.md` | `quy_trinh.py` |
@@ -38,8 +39,8 @@ PY="$(bash "$SKILL_DIR/scripts/bootstrap.sh" --duong-dan-python)"
 ```
 
 Nếu script báo thiếu thư viện, chạy `bash scripts/bootstrap.sh` rồi thử lại. **Đừng `pip install`
-vào python hệ thống** — máy này dùng `/usr/bin/python3` của macOS, cài đè vào đó dễ hỏng hệ thống
-và cần quyền admin.
+vào python hệ thống** (trên macOS là `/usr/bin/python3`) — cài đè vào đó dễ hỏng hệ thống và cần
+quyền admin; `bootstrap.sh` dựng venv riêng cho skill.
 
 ---
 
@@ -184,8 +185,13 @@ việc **tạo workbook mới thì nhường cho skill bản địa của host**
 Kế toán thường đưa một thư mục file và một câu yêu cầu ngắn. Trình tự nên theo:
 
 1. **Nhìn dữ liệu trước khi hứa gì.** Liệt kê file, mở thử một hai cái. Định dạng hóa đơn của mỗi
-   nhà cung cấp phần mềm mỗi khác; đừng giả định.
-2. **Tra bộ nhớ** nếu việc có dính tới quy định, hoặc để lấy quy ước cũ của người dùng.
+   nhà cung cấp phần mềm mỗi khác; đừng giả định. Với file Excel, chạy `kham_xlsx.py` thay vì tự viết
+   đoạn openpyxl để xem: nó báo sheet ẩn, dòng tiêu đề thật, công thức chưa có giá trị, file khoá
+   `~$`, và không in dòng dữ liệu nào.
+2. **Tra bộ nhớ trước khi đi tìm file** nếu việc có dính tới quy định, hoặc để lấy quy ước cũ của
+   người dùng — kể cả nơi đặt file nguồn của việc định kỳ: `bo_nho.py tra <tên việc>` rẻ hơn nhiều
+   so với quét cả cây thư mục, và tránh chọn nhầm một file trông giống. Tìm được đường dẫn mới cho
+   việc lặp lại thì ghi mẫu đường dẫn (theo kỳ) vào quy ước.
    Người dùng nói "làm tương tự", "như đã ghi nhớ", hoặc gửi file mà không kèm lời nào: chạy
    `quy_trinh.py danh-sach` **trước tiên** — rất có thể đây là việc định kỳ đã có quy trình.
    Khi họ nói "ghi nhớ", thứ cần lưu là một quy trình (`references/quy-trinh.md`), không phải
@@ -194,16 +200,19 @@ Kế toán thường đưa một thư mục file và một câu yêu cầu ngắ
    XML nên tôi sẽ đọc từ PDF, cột thuế suất cần được kiểm lại").
 4. **Làm**, ưu tiên script có sẵn.
 5. **Tự kiểm trước khi giao.** Tổng cộng có khớp không? Số dòng có đúng không? Có ô trống bất thường
-   không? Nếu file có công thức, chạy `recalc.py` của skill `xlsx`.
-6. **Báo cáo ngắn gọn**: đã làm gì, kết quả ở đâu, **chỗ nào cần người kiểm lại**. Phần cuối là
+   không? Nếu file có công thức, chạy `recalc.py` của skill `xlsx`. **Mở lại file vừa ghi** (đọc từ
+   đĩa, không tin biến trong bộ nhớ) và đếm đúng thứ vừa ghi: số dòng, số ô đã điền, tổng. Chỉ nói
+   "xong" khi con số đọc lại khớp.
+6. **Báo cáo ngắn gọn**: đã làm gì, kết quả ở đâu — tên file, tên sheet, dải ô hay cột đã ghi, để
+   người dùng mở ra là thấy ngay — và **chỗ nào cần người kiểm lại**. Phần cuối là
    quan trọng nhất — luôn nói rõ mình không chắc chỗ nào.
 
 Khi phát hiện điều bất thường trong số liệu (hóa đơn trùng, MST sai, ngày ngoài kỳ, số âm lạ),
 **báo ngay** kể cả khi người dùng không hỏi. Đó chính là thứ họ cần nhất.
 
-### Những lỗi người dùng phải nhắc đi nhắc lại
+### Khi làm trên file của người dùng
 
-Các điều dưới đây rút từ phiên làm việc thật. Mỗi cái từng làm người dùng phải sửa lại nhiều lần.
+Mỗi quy tắc dưới đây giữ cho kế toán biết chắc mình đang nhìn số của file nào, theo quy tắc nào.
 
 - **Đúng file được gọi tên.** Người dùng nói "dò với file X sheet Y" thì dùng đúng X, đúng Y.
   Không thay bằng một bản sao cũ hay một file trông giống. Không tìm thấy thì hỏi. Lý do: hai file
@@ -215,15 +224,18 @@ Các điều dưới đây rút từ phiên làm việc thật. Mỗi cái từn
 - **Sửa lại là ghi đè, không đẻ phiên bản — cho tới khi đã duyệt.** Khi người dùng yêu cầu chỉnh
   một kết quả đã giao, sửa chính file kết quả đó và chính script đã tạo ra nó. Đừng sinh `_v2`,
   `out2/`, hay script thứ hai: vài vòng sau người dùng không còn biết file nào là bản đúng. Trước
-  khi ghi, liệt kê thư mục đích để dùng lại đúng tên cũ. Ngoại lệ: kết quả **đã có người duyệt**
+  khi ghi, liệt kê thư mục đích để dùng lại đúng tên cũ. Người dùng nói rõ trong lượt này "xuất
+  file mới", "đừng ghi đè" thì lời đó thắng mặc định: tạo file mới, nói tên nó, để nguyên file cũ.
+  Ngoại lệ: kết quả **đã có người duyệt**
   là bằng chứng — `quy_trinh.py` từ chối ghi đè và chỉ ghi bản `-SUA<n>` khi có `--ban-sua-doi`
   (xem `references/kiem-soat.md`). File **đầu vào** gốc thì không bao giờ ghi đè, trừ khi người dùng bảo
   điền thẳng vào chính file đó; khi ấy để một bản sao `_ban-truoc-YYYYMMDD-HHMM` bên cạnh trước.
 - **Làm đúng phạm vi.** "Chỉ cần thêm cột A" nghĩa là chỉ cột A. Thấy chỗ khác đáng sửa thì nói
   ra ở phần báo cáo, đừng tự làm — file kế toán thường đã được nộp hoặc đối chiếu với nơi khác.
 - **Quy tắc đổi thì chạy lại mọi thứ đã làm theo quy tắc cũ.** Người dùng thêm một điều kiện lọc
-  giữa chừng thì các file đã xuất trước đó cũng sai theo. Chạy lại tất cả, rồi nói rõ file nào đổi
-  và đổi bao nhiêu dòng.
+  giữa chừng thì các file đã xuất trước đó cũng sai theo. Trong một việc nhiều bước, giữ danh sách
+  file đã xuất. Khi quy tắc đổi: ghi quy tắc vào quy trình hoặc quy ước trước, chạy lại từng file
+  trong danh sách, rồi báo bảng `file | số dòng trước | số dòng sau`. Đừng chỉ sửa file đang nói tới.
 - **File mẫu đã điền sẵn là đặc tả.** Người dùng đưa một file mẫu "làm tương tự" thì cấu trúc,
   tên cột, cách ghi chú, và cả những ô họ *để trống* trong mẫu đều là yêu cầu. Dùng đúng file mẫu
   họ chỉ, không phải một mẫu khác mình thấy hợp hơn.
