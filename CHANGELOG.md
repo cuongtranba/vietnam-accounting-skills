@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/cuongtranba/vietnam-accounting-skills/compare/v0.5.2...v0.6.0) (2026-12-16)
+
+
+### Tính năng mới
+
+* **skill:** khám Excel bằng kham_xlsx.py, quy tắc rút từ phiên làm việc, sửa phát hiện prompt-audit ([#17](https://github.com/cuongtranba/vietnam-accounting-skills/issues/17)) ([0aef453](https://github.com/cuongtranba/vietnam-accounting-skills/commit/0aef45369ecfc54498ea3288a6e0fa04e219325e))
+
 ## [0.5.2](https://github.com/cuongtranba/vietnam-accounting-skills/compare/v0.5.1...v0.5.2) (2026-11-16)
 
 
